@@ -69,6 +69,44 @@ rwProtectedVar.RUse(func(i *int) {
 // [read-only] got i= 5
 ```
 
+### Lock-free copy-on-write variable
+
+`goprotected.NewAtomic` wraps a value with a [`sync/atomic.Pointer`](https://pkg.go.dev/sync/atomic#Pointer): readers never block, and every write stores a new copy of the value. It is a good fit for read-mostly data such as configuration, feature flags or lookup tables.
+
+```go
+type Config struct {
+    Timeout time.Duration
+}
+
+cfg := goprotected.NewAtomic(Config{Timeout: time.Second})
+
+// Update may retry under contention: the callback must be cheap and free of side effects.
+cfg.Update(func(c Config) Config {
+    c.Timeout = 2 * time.Second
+
+    return c
+})
+
+cfg.RUse(func(c Config) {
+    fmt.Println("timeout:", c.Timeout)
+})
+
+// Output:
+// timeout: 2s
+```
+
+`AtomicVar` also offers `Load`, `Store` and `Swap`. For comparable types, `goprotected.NewComparableAtomic` returns a `ComparableAtomicVar`, which adds a `CompareAndSwap` that compares values (not pointers):
+
+```go
+state := goprotected.NewComparableAtomic("idle")
+
+if state.CompareAndSwap("idle", "running") {
+    // only one goroutine gets here
+}
+```
+
+Reference types (maps, slices, pointers) must be copied before being modified: readers may still hold the previous value. If updates are expensive or frequent, prefer `goprotected.New`.
+
 ### Weighted semaphore-protected variable
 
 `semaphore.New` wraps a value with a weighted semaphore from [`golang.org/x/sync/semaphore`](https://pkg.go.dev/golang.org/x/sync/semaphore), so up to `weight` units of concurrent access are allowed and acquisition can be cancelled through a `context.Context`.
