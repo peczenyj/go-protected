@@ -2,13 +2,13 @@
 
 ## Supported Versions
 
-We will always apply vulnerability fixes on branch `main` and include them
-in the next release. Depending on the severity, we will consider hotfixing
+We will always apply vulnerability fixes on the development branch `devel` and
+include them in the next release. Depending on the severity, we will consider hotfixing
 the most recent release too. Older releases will not be hotfixed.
 
 | Version                   | Supported          |
 | ------------------------- | ------------------ |
-| branch `main`             | :white_check_mark: |
+| branch `devel`            | :white_check_mark: |
 | [latest release][release] | :question:         |
 | older releases            | :x:                |
 
@@ -21,5 +21,5 @@ vulnerability reports we will create an [advisory][advisory]
 and, if you wish, invite you to the discussion.
 
 [release]: https://github.com/peczenyj/go-protected/releases/latest
-[security]: mailto://tiago.peczenyj+security@gmail.com
+[security]: mailto:tiago.peczenyj+security@gmail.com
 [advisory]: https://github.com/peczenyj/go-protected/security/advisories

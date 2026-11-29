@@ -45,15 +45,31 @@ func ExampleProtectedVar_TryUse() {
 func ExampleProtectedVar_Use() {
 	protectedVar := semaphore.New(new(int), 1)
 
-	ctx, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)
-	defer cancel()
+	// while the semaphore is held, Use blocks until ctx is done.
+	protectedVar.TryUse(1, func(*int) {
+		ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+		defer cancel()
 
-	err := protectedVar.Use(ctx, 10, func(i *int) {
+		err := protectedVar.Use(ctx, 1, func(i *int) {
+			fmt.Println("got i=", *i) // will never be called
+		})
+
+		fmt.Printf("Use method returns error: %v", err)
+	})
+
+	// Output:
+	// Use method returns error: context deadline exceeded
+}
+
+func ExampleProtectedVar_Use_invalidWeight() {
+	protectedVar := semaphore.New(new(int), 1)
+
+	err := protectedVar.Use(context.Background(), 10, func(i *int) {
 		fmt.Println("got i=", *i) // will never be called
 	})
 
 	fmt.Printf("Use method returns error: %v", err)
 
 	// Output:
-	// Use method returns error: context deadline exceeded
+	// Use method returns error: semaphore: invalid weight: requested 10, maximum weight 1
 }

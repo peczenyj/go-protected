@@ -184,7 +184,7 @@ formatters:
       extra-rules: true
     goimports:
       local-prefixes:
-        - github.com/peczenyj/ttempdir
+        - github.com/peczenyj/go-protected
   exclusions:
     generated: lax
     paths:
