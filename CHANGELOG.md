@@ -1,5 +1,17 @@
-## What's Changed
-* update changelog
+## What's Changed in v0.3.0
+
+**Note**: the minimum supported Go version is now 1.24.
+
+* use devel as development branch, keep main for releases by @peczenyj
+* Bump actions/checkout from 5 to 7 by @dependabot[bot] in [#20](https://github.com/peczenyj/go-protected/pull/20)
+* Bump golangci/golangci-lint-action from 7 to 9 by @dependabot[bot] in [#19](https://github.com/peczenyj/go-protected/pull/19)
+* Bump golang.org/x/sync from 0.17.0 to 0.18.0 in the production-dependencies group by @dependabot[bot] in [#18](https://github.com/peczenyj/go-protected/pull/18)
+* Bump actions/setup-go from 5 to 6 by @dependabot[bot] in [#16](https://github.com/peczenyj/go-protected/pull/16)
+* Bump golang.org/x/sync from 0.16.0 to 0.17.0 in the production-dependencies group by @dependabot[bot] in [#17](https://github.com/peczenyj/go-protected/pull/17)
+* changelog is back on track by @peczenyj
+* update changelog by @peczenyj
+
+**Full Changelog**: https://github.com/peczenyj/go-protected/compare/v0.2.1...v0.3.0
 
 ## What's Changed in v0.2.1
 * skip older go versions
