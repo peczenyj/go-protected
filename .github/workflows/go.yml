@@ -13,7 +13,8 @@ jobs:
     strategy:
       matrix:
         go:
-          - '1.23.x'
+          - 'stable'
+          - 'oldstable'
           - '1.24.x'
         include:
           - go: 'stable'
