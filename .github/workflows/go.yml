@@ -17,7 +17,6 @@ jobs:
         go:
           - 'stable'
           - 'oldstable'
-          - '1.24.x'
         include:
           - go: 'stable'
             coverage: true
