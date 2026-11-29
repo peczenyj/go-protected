@@ -13,14 +13,15 @@ jobs:
     strategy:
       matrix:
         go:
-          - '1.23.x'
+          - 'stable'
+          - 'oldstable'
           - '1.24.x'
         include:
           - go: 'stable'
             coverage: true
     name: Go ${{ matrix.go }} job
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Set up Go
         uses: actions/setup-go@v6
