@@ -49,7 +49,7 @@ linters:
     - godox
     - goheader
     - gomoddirectives
-    - gomodguard
+    - gomodguard_v2
     - goprintffuncname
     - gosec
     - gosmopolitan
@@ -102,12 +102,8 @@ linters:
     - wastedassign
     - whitespace
     - wrapcheck
-    - wsl
+    - wsl_v5
     - zerologlint
-  disable:
-    - depguard
-    - exhaustruct
-    - nonamedreturns
   settings:
     gocritic:
       disabled-checks:
@@ -123,6 +119,10 @@ linters:
     nolintlint:
       require-specific: true
       allow-unused: false
+    wsl_v5:
+      allow-first-in-block: true
+      allow-whole-block: false
+      branch-max-lines: 2
     tagliatelle:
       case:
         rules:
@@ -141,7 +141,6 @@ linters:
       - linters:
           - dupl
           - errcheck
-          - exhaustruct
           - funlen
           - gocognit
           - ireturn
@@ -181,7 +180,9 @@ formatters:
     - goimports
   settings:
     gofumpt:
-      extra-rules: true
+      extra:
+        group-params: true
+        clothe-returns: true
     goimports:
       local-prefixes:
         - github.com/peczenyj/go-protected
