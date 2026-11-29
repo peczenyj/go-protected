@@ -1,3 +1,13 @@
+## What's Changed in v0.5.0
+
+**Notes**:
+* new `AtomicVar[T]` (`NewAtomic`): a copy-on-write protected var built around `sync/atomic.Pointer`, for read-mostly data. `Load` and `RUse` are lock-free and never block; `Store`, `Swap` and `Update` are serialized by a mutex used only by writers, so the `Update` callback is called exactly once (closes #25).
+* new `ComparableAtomicVar[T comparable]` (`NewComparableAtomic`): an `AtomicVar` that adds a value-based `CompareAndSwap`.
+
+* Add AtomicVar and ComparableAtomicVar by @peczenyj in [#26](https://github.com/peczenyj/go-protected/pull/26)
+
+**Full Changelog**: https://github.com/peczenyj/go-protected/compare/v0.4.0...v0.5.0
+
 ## What's Changed in v0.4.0
 
 **Notes**:
