@@ -130,8 +130,71 @@ func TestAtomicVarConcurrentUpdate(t *testing.T) {
 		t.Fatalf("lost updates: got %d, want %d", got, want)
 	}
 
-	if got := calls.Load(); got < goroutines*iterations {
-		t.Fatalf("update callback called %d times, want at least %d", got, goroutines*iterations)
+	if got, want := calls.Load(), int64(goroutines*iterations); got != want {
+		t.Fatalf("update callback called %d times, want exactly %d", got, want)
+	}
+}
+
+func TestAtomicVarReadsDoNotBlockDuringUpdate(t *testing.T) {
+	t.Parallel()
+
+	v := goprotected.NewAtomic(1)
+
+	v.Update(func(old int) int {
+		// a writer holds the mutex: readers must not wait for it.
+		done := make(chan int)
+
+		go func() {
+			v.RUse(func(i int) { done <- i + v.Load() })
+		}()
+
+		select {
+		case got := <-done:
+			if got != 2 {
+				t.Errorf("readers should see the previous value during Update: got %d, want 2", got)
+			}
+		case <-time.After(timeout):
+			t.Error("readers blocked while a writer was running Update")
+		}
+
+		return old + 1
+	})
+
+	if got := v.Load(); got != 2 {
+		t.Fatalf("got %d, want 2", got)
+	}
+}
+
+func TestAtomicVarUnlocksAfterPanic(t *testing.T) {
+	t.Parallel()
+
+	v := goprotected.NewAtomic(1)
+
+	func() {
+		defer func() {
+			if recover() == nil {
+				t.Fatal("expected the callback panic to propagate")
+			}
+		}()
+
+		v.Update(func(int) int { panic("boom") })
+	}()
+
+	if got := v.Load(); got != 1 {
+		t.Fatalf("value changed by a panicking Update: got %d, want 1", got)
+	}
+
+	done := make(chan struct{})
+
+	go func() {
+		v.Store(2)
+		close(done)
+	}()
+
+	select {
+	case <-done:
+	case <-time.After(timeout):
+		t.Fatal("writers' mutex still held after a panic in the callback")
 	}
 }
 

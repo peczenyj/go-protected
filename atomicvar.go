@@ -1,12 +1,14 @@
 package goprotected
 
 import (
+	"sync"
 	"sync/atomic"
 )
 
-// AtomicVar is a lock-free, copy-on-write protected var built around
-// [sync/atomic.Pointer]. Readers never block, which makes it a good fit for
-// read-mostly data such as configuration, feature flags or lookup tables.
+// AtomicVar is a copy-on-write protected var built around
+// [sync/atomic.Pointer]. Reads are lock-free and never block, which makes it a
+// good fit for read-mostly data such as configuration, feature flags or lookup
+// tables. Writes are serialized by a mutex used only by writers.
 //
 // The zero value is ready to use and holds the zero value of T.
 //
@@ -15,13 +17,14 @@ import (
 // pointers) must be copied before being modified: readers may still hold the
 // previous value, so modifying it in place is a data race.
 //
-// If updates are expensive or frequent, prefer [MutexVar].
+// If writes are frequent, prefer [MutexVar].
 type AtomicVar[T any] struct {
 	ptr atomic.Pointer[T]
+	mu  sync.Mutex // used only by writers.
 }
 
 // NewAtomic constructor.
-// Wraps the variable with a lock-free, copy-on-write wrapper.
+// Wraps the variable with a copy-on-write wrapper with lock-free reads.
 func NewAtomic[T any](variable T) *AtomicVar[T] {
 	v := &AtomicVar[T]{}
 	v.ptr.Store(&variable)
@@ -29,43 +32,49 @@ func NewAtomic[T any](variable T) *AtomicVar[T] {
 	return v
 }
 
-// Load returns the current value.
+// Load returns the current value. It never blocks.
 func (v *AtomicVar[T]) Load() T {
 	return deref(v.ptr.Load())
 }
 
 // RUse method. Allow access the current value in a lock-free callback for reading.
-// The callback must not modify the value.
+// It never blocks. The callback must not modify the value.
 func (v *AtomicVar[T]) RUse(fn func(variable T)) {
 	fn(v.Load())
 }
 
 // Store replaces the value.
 func (v *AtomicVar[T]) Store(variable T) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+
 	v.ptr.Store(&variable)
 }
 
 // Swap replaces the value and returns the previous one.
 func (v *AtomicVar[T]) Swap(variable T) T {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+
 	return deref(v.ptr.Swap(&variable))
 }
 
-// Update builds a new value from the current one and installs it, retrying if
-// another writer changed the value in the meantime. It returns the value that
-// was installed.
+// Update builds a new value from the current one and installs it. It returns
+// the value that was installed.
 //
-// The callback may be called more than once, so it must be cheap and must not
-// have side effects. It must not modify the old value in place: return a
-// modified copy instead.
+// Writers are serialized, so the callback is called exactly once, and readers
+// keep seeing the previous value until it returns. The callback must not
+// modify the old value in place (return a modified copy instead), and must
+// not call Store, Swap, Update or CompareAndSwap on the same variable (it
+// would deadlock). The writers' mutex is released even if the callback panics.
 func (v *AtomicVar[T]) Update(fn func(old T) T) T {
-	for {
-		oldPtr := v.ptr.Load()
-		newValue := fn(deref(oldPtr))
+	v.mu.Lock()
+	defer v.mu.Unlock()
 
-		if v.ptr.CompareAndSwap(oldPtr, &newValue) {
-			return newValue
-		}
-	}
+	newValue := fn(v.Load())
+	v.ptr.Store(&newValue)
+
+	return newValue
 }
 
 // ComparableAtomicVar is an [AtomicVar] for comparable types, which adds
@@ -77,7 +86,7 @@ type ComparableAtomicVar[T comparable] struct {
 }
 
 // NewComparableAtomic constructor.
-// Wraps the comparable variable with a lock-free, copy-on-write wrapper.
+// Wraps the comparable variable with a copy-on-write wrapper with lock-free reads.
 func NewComparableAtomic[T comparable](variable T) *ComparableAtomicVar[T] {
 	v := &ComparableAtomicVar[T]{}
 	v.ptr.Store(&variable)
@@ -92,18 +101,16 @@ func NewComparableAtomic[T comparable](variable T) *ComparableAtomicVar[T] {
 // If T is an interface type, == panics when the dynamic type of the values is
 // not comparable. A NaN oldValue never matches.
 func (v *ComparableAtomicVar[T]) CompareAndSwap(oldValue, newValue T) bool {
-	for {
-		currentPtr := v.ptr.Load()
-		if deref(currentPtr) != oldValue {
-			return false
-		}
+	v.mu.Lock()
+	defer v.mu.Unlock()
 
-		// the pointer only changes if another writer stored a new value
-		// since the comparison: in that case, compare again.
-		if v.ptr.CompareAndSwap(currentPtr, &newValue) {
-			return true
-		}
+	if v.Load() != oldValue {
+		return false
 	}
+
+	v.ptr.Store(&newValue)
+
+	return true
 }
 
 // deref returns the value pointed by ptr, or the zero value of T if ptr is nil.

@@ -71,7 +71,7 @@ rwProtectedVar.RUse(func(i *int) {
 
 ### Lock-free copy-on-write variable
 
-`goprotected.NewAtomic` wraps a value with a [`sync/atomic.Pointer`](https://pkg.go.dev/sync/atomic#Pointer): readers never block, and every write stores a new copy of the value. It is a good fit for read-mostly data such as configuration, feature flags or lookup tables.
+`goprotected.NewAtomic` wraps a value with a [`sync/atomic.Pointer`](https://pkg.go.dev/sync/atomic#Pointer): reads are lock-free and never block, writers are serialized by a mutex used only by writers, and every write stores a new copy of the value. It is a good fit for read-mostly data such as configuration, feature flags or lookup tables.
 
 ```go
 type Config struct {
@@ -80,7 +80,7 @@ type Config struct {
 
 cfg := goprotected.NewAtomic(Config{Timeout: time.Second})
 
-// Update may retry under contention: the callback must be cheap and free of side effects.
+// Update calls the callback exactly once; readers keep seeing the previous value until it returns.
 cfg.Update(func(c Config) Config {
     c.Timeout = 2 * time.Second
 
@@ -105,7 +105,7 @@ if state.CompareAndSwap("idle", "running") {
 }
 ```
 
-Reference types (maps, slices, pointers) must be copied before being modified: readers may still hold the previous value. If updates are expensive or frequent, prefer `goprotected.New`.
+Reference types (maps, slices, pointers) must be copied before being modified: readers may still hold the previous value. Callbacks passed to `Update` must not call `Store`, `Swap`, `Update` or `CompareAndSwap` on the same variable (it would deadlock). If writes are frequent, prefer `goprotected.New`.
 
 ### Weighted semaphore-protected variable
 
