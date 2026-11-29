@@ -1,3 +1,16 @@
+## What's Changed in v0.4.0
+
+**Notes**:
+* the minimum supported Go version is now 1.26 (required by golang.org/x/sync v0.25.0).
+* mutexes and semaphores are now released even if the callback panics (fixes #24).
+* semaphore: `Use`/`Do` return the new `ErrInvalidWeight` error and `TryUse` returns `false` when the requested weight is less than 1 or greater than the maximum weight. Before, such calls could run the callback without exclusion (`n == 0`), block forever (`n > weight`) or panic (negative values). `New` with a negative weight no longer panics.
+
+* Cleanup golangci configuration by @peczenyj in [#23](https://github.com/peczenyj/go-protected/pull/23)
+* Fix issues found by code review by @peczenyj in [#22](https://github.com/peczenyj/go-protected/pull/22)
+* Bump golang.org/x/sync to v0.25.0, remove toolchain directive, update README by @peczenyj in [#21](https://github.com/peczenyj/go-protected/pull/21)
+
+**Full Changelog**: https://github.com/peczenyj/go-protected/compare/v0.3.0...v0.4.0
+
 ## What's Changed in v0.3.0
 
 **Note**: the minimum supported Go version is now 1.24.
