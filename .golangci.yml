@@ -116,6 +116,13 @@ linters:
         - opinionated
     govet:
       enable-all: true
+    ireturn:
+      allow:
+        - anon
+        - error
+        - empty
+        - stdlib
+        - generic
     nolintlint:
       require-specific: true
       allow-unused: false
