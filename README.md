@@ -6,7 +6,6 @@
 [![Go](https://github.com/peczenyj/go-protected/actions/workflows/go.yml/badge.svg?branch=devel)](https://github.com/peczenyj/go-protected/actions/workflows/go.yml?query=branch%3Adevel)
 [![Lint](https://github.com/peczenyj/go-protected/actions/workflows/lint.yml/badge.svg?branch=devel)](https://github.com/peczenyj/go-protected/actions/workflows/lint.yml?query=branch%3Adevel)
 [![codecov](https://codecov.io/gh/peczenyj/go-protected/branch/devel/graph/badge.svg?token=9y6f3vGgpr)](https://codecov.io/gh/peczenyj/go-protected/tree/devel)
-[![Report card](https://goreportcard.com/badge/github.com/peczenyj/go-protected)](https://goreportcard.com/report/github.com/peczenyj/go-protected)
 [![CodeQL](https://github.com/peczenyj/go-protected/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/peczenyj/go-protected/actions/workflows/github-code-scanning/codeql)
 [![Dependency Review](https://github.com/peczenyj/go-protected/actions/workflows/dependency-review.yml/badge.svg)](https://github.com/peczenyj/go-protected/actions/workflows/dependency-review.yml)
 [![License](https://img.shields.io/github/license/peczenyj/go-protected)](./LICENSE)
