@@ -1,4 +1,4 @@
-.PHONY: info fmt goimports gofumpt lint go_fix go_vet golangci test coverage clean
+.PHONY: info fmt goimports gofumpt lint tidy go_fix go_vet golangci test coverage clean
 
 info:
 	go version
@@ -7,19 +7,17 @@ fmt: goimports gofumpt
 	$(info === format done)
 
 goimports:
-	goimports -e -l -w -local github.com/peczenyj/xpool .
+	goimports -e -l -w -local github.com/peczenyj/go-protected .
 
 gofumpt:
 	gofumpt -l -w -extra .
 
-lint: go.sum go_fix go_vet golangci
+lint: tidy go_fix go_vet golangci
 	$(info === lint done)
 
-go.mod:
+tidy:
 	go mod tidy
 	go mod verify
-
-go.sum: go.mod
 
 go_fix:
 	go fix ./...
@@ -34,7 +32,6 @@ test:
 	go test -v ./...
 
 coverage:
-	export GOEXPERIMENT="nocoverageredesign"
 	go test -v -race -cover -covermode=atomic -coverprofile coverage.out ./...
 
 clean:

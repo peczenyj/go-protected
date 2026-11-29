@@ -73,6 +73,8 @@ rwProtectedVar.RUse(func(i *int) {
 
 `semaphore.New` wraps a value with a weighted semaphore from [`golang.org/x/sync/semaphore`](https://pkg.go.dev/golang.org/x/sync/semaphore), so up to `weight` units of concurrent access are allowed and acquisition can be cancelled through a `context.Context`.
 
+Only callbacks that acquire the whole weight (for instance with `weight` 1) get exclusive access to the variable. Requesting a weight less than 1 or greater than `weight` fails immediately: `Use`/`Do` return `semaphore.ErrInvalidWeight` and `TryUse` returns `false`.
+
 ```go
 import "github.com/peczenyj/go-protected/semaphore"
 
@@ -98,6 +100,8 @@ _ = protectedVar.Do(ctx, func(i *int) {
 // Output:
 // got i= 2
 ```
+
+The callbacks receive a copy of the protected value, so use a reference type (pointer, map, slice, ...) when they need to modify it, and do not keep it after the callback returns.
 
 See the [package documentation](https://pkg.go.dev/github.com/peczenyj/go-protected) for more examples.
 
