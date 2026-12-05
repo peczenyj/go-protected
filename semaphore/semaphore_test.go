@@ -13,7 +13,7 @@ func ExampleNew() {
 
 	ctx := context.Background()
 
-	protectedVar.Use(ctx, 1, func(i *int) {
+	_ = protectedVar.Use(ctx, 1, func(i *int) {
 		*i++
 	})
 
@@ -21,7 +21,7 @@ func ExampleNew() {
 		*i++
 	})
 
-	protectedVar.Do(ctx, func(i *int) {
+	_ = protectedVar.Do(ctx, func(i *int) {
 		fmt.Println("got i=", *i)
 	})
 
